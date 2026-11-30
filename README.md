@@ -19,8 +19,9 @@ single configuration file.
 | Literature mining / breeding database | [`literature_mining/`](literature_mining/) | `1.get_pubmed.py` … `4.build_tobacco_breeding_db.py` |
 | Assembly quality (contiguity, completeness) | [`assembly_qc/`](assembly_qc/) | `1.run_quast.sh`, `2.run_busco_genome.sh`, `3.run_busco_cds.sh` |
 | Functional annotation | [`annotation/`](annotation/) | `1.run_eggnog_mapper.sh`, `2.run_interproscan.sh`, `3.run_blastp_uniprot.sh`, `4.merge_eggnog_interproscan.py` |
-| Gene-ID conversion / synteny | [`gene_id_conversion/`](gene_id_conversion/) | `1.prepare_jcvi_inputs.sh` … `4.convert_gene_ids.py` |
+| Gene-ID conversion / synteny | [`gene_id_conversion/`](gene_id_conversion/) | `1.prepare_jcvi_inputs.sh` … `4.convert_gene_ids.py`; audit in `audit/` |
 | RNA-seq mapping & quantification | [`rnaseq/`](rnaseq/) | `0.run_fastp.sh` … `run_pipeline.sh` |
+| Differential expression & enrichment | [`differential_expression/`](differential_expression/) | `1.deseq2_de_enrichment.R` + worked example (PRJNA533932) |
 | Gene-model statistics & sequences | [`genome_annotation_stats/`](genome_annotation_stats/) | `1.extract_gene_locations.sh`, `2.parse_genetic_information.py`, `3.extract_sequences.py` |
 | sgRNA design | [`sgrna_design/`](sgrna_design/) | `sgrna_pipeline.py`, `sgrna_pipeline_for_geneID.py` |
 
@@ -50,10 +51,15 @@ still need to be reconciled before submission.
 │   ├── release_checklist.md      ← steps to cut a manuscript release
 │   └── methods_notes_original.txt← raw working notes (provenance)
 ├── literature_mining/            ← PubMed harvesting → breeding DB
+│   ├── audit/                    ← fixed audit sample, scorer, error taxonomy
+│   └── associations/             ← bulk gene–trait association records (R1-M5)
 ├── assembly_qc/                  ← QUAST / BUSCO
 ├── annotation/                   ← eggNOG-mapper / InterProScan / BLASTP
 ├── gene_id_conversion/           ← jcvi synteny + LAST → conversion tables
+│   └── audit/                    ← conversion audit script + truth set
 ├── rnaseq/                       ← fastp / STAR / featureCounts → counts, TPM, FPKM
+├── differential_expression/      ← DESeq2 DE+enrichment (production script)
+│   └── worked_example/           ← full PRJNA533932 example outputs
 ├── genome_annotation_stats/      ← gene locations & protein properties
 └── sgrna_design/                 ← GuideScan sgRNA design
 ```
@@ -130,10 +136,34 @@ the alternative fix (editing the Methods instead) are in
 [`docs/ontology_note.md`](docs/ontology_note.md).
 
 **3. "Without a release tied to the manuscript's counts and analyses…"**
-This repository is intended to be released as a tagged version whose tag
-matches the manuscript (e.g. `v1.0.0`, recorded in `CITATION.cff`). The
-release should be archived on Zenodo to obtain a DOI. Steps are listed in
+This repository is released as tag **`v1.02`**, the tag cited by the
+manuscript ("release v1.02"), and recorded in `CITATION.cff`. The tag
+name matches the manuscript wording exactly (the earlier tag
+`NtFGD-code-v1.0` predates the audit and worked-example artifacts). The
+release additionally contains: the DE/enrichment workflow with the full
+PRJNA533932 worked example (`differential_expression/`), the ID-conversion
+truth sets and audit script with per-pair outputs
+(`gene_id_conversion/audit/`), the literature-audit sample, scoring
+script and error taxonomy (`literature_mining/audit/`), and the bulk
+gene–trait association table with per-record supporting sentences,
+source links and evidence classes
+(`literature_mining/associations/`). Archiving on
+Zenodo for a DOI is optional but recommended; steps are in
 [`docs/release_checklist.md`](docs/release_checklist.md).
+
+**4. "The released conversion code uses JCVI synteny anchors and LAST
+fallback, which differs from the MCScanX + BLASTP description in the
+Methods."**
+The released pipeline is authoritative — the deployed conversion tables
+were produced by it — so the **manuscript has been corrected to describe
+the code**, not the other way around: a two-tier procedure (jcvi synteny
+anchors with `--cscore 0.99`, screened at `--minspan 30`; LAST best-hit
+fallback ranked by identity × alignment length; strictly one-to-one;
+evidence tier recorded per pair; unconverted queries reported explicitly).
+BLASTP is described only as the independent audit of the released tables,
+whose script and outputs are now committed under `gene_id_conversion/audit/`.
+The README mismatch note is removed. Details: `gene_id_conversion/README.md`,
+`docs/workflows.md` §3.
 
 > **Security.** The literature-mining LLM step
 > (`literature_mining/3.run_breeding_evaluation.py`) previously contained a
@@ -153,8 +183,9 @@ Zenodo/accession plan.
 
 ## Versioning
 
-Releases are tagged `vMAJOR.MINOR.PATCH`. The tag cited in the manuscript
-is recorded in `CITATION.cff`. Please cite the archived release.
+The manuscript release is tag **`v1.02`**; see `CHANGELOG.md`. The tag
+cited in the manuscript is recorded in `CITATION.cff`. Please cite the
+tagged release.
 
 ## License and citation
 

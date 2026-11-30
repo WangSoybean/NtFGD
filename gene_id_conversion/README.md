@@ -47,12 +47,22 @@ bash 5.plot_karyotype.sh
   can be filtered with `MIN_IDENTITY` / `MIN_ALN_LEN`, and only the
   highest bit-score hit per query is retained.
 
-> ⚠️ **Manuscript wording differs.** The revised Methods describe this
-> step as "MCScanX collinearity analysis … verified by BLASTP similarity
-> searches", but the pipeline that was actually run (see
-> `../docs/methods_notes_original.txt`) is `jcvi.compara.catalog` — which
-> uses **LAST** internally for the pairwise homology search — followed by
-> `jcvi.compara.synteny screen` and a LAST-based fallback in
-> `4.convert_gene_ids.py`. Please make the Methods and the code agree:
-> either describe the jcvi/LAST pipeline that was run, or add an MCScanX
-> step and state which one produced the released tables.
+## Method as described in the manuscript (reconciled)
+
+The manuscript describes this step as a two-tier procedure, matching the
+pipeline that actually produced the released tables (see
+`../docs/methods_notes_original.txt`):
+
+1. **Synteny anchors** — `jcvi.compara.catalog ortholog` (LAST-based
+   pairwise homology search on CDS, `--cscore 0.99`) followed by
+   `jcvi.compara.synteny screen --minspan 30 --simple`.
+2. **LAST fallback** — for query genes not covered by any anchor block,
+   the best LAST hit (ranked by identity × alignment length).
+
+Conversion is strictly one-to-one (anchors take precedence; each query
+gets at most one target); the evidence tier is recorded in the `method`
+column of every table row, and queries with no qualifying hit are
+reported as unconverted. **BLASTP is not part of the conversion
+pipeline**; it is used only as an independent audit of the released
+tables — see [`audit/`](audit/) for the audit script, the sampled pairs
+and the per-pair BLASTP output.

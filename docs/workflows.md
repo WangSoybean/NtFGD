@@ -69,12 +69,14 @@ sets; MultiQC aggregates the QUAST report with the fastp/STAR QC reports.
    (`query_gene, hit_gene, method, score, identity, aln_len`).
 5. `5.plot_karyotype.sh` — `jcvi.graphics.karyotype seqids layout`.
 
-> **Manuscript wording.** The Methods describe this step as "MCScanX
-> collinearity analysis … verified by BLASTP similarity searches". The
-> code actually run (see `docs/methods_notes_original.txt`) uses
-> `jcvi.compara.catalog` — which drives **LAST** internally — plus a LAST
-> fallback. Please reconcile the Methods text with the code (see the
-> note at the end of this file).
+> **Method as described in the manuscript (reconciled).** The Methods
+describe a two-tier procedure: synteny anchors from `jcvi.compara.catalog`
+(which drives **LAST** internally, `--cscore 0.99`) screened with
+`compara.synteny screen --minspan 30 --simple`, plus a LAST best-hit
+fallback for anchor-uncovered genes, strictly one-to-one. That is exactly
+the pipeline in this directory. BLASTP appears only in the independent
+audit of the released tables (`audit/`, with sampled pairs and per-pair
+BLASTP outputs committed).
 
 ## 4. RNA-seq quantification (`rnaseq/`)
 
@@ -91,10 +93,15 @@ Python steps:
   PCA + Pearson correlation clustered heatmap;
 * `7.count_tpm_fpkm.py` — clean counts, FPKM, TPM.
 
-Downstream differential expression: DESeq2 v1.50.0 in R v4.5 (Wald test,
-apeglm log2FC shrinkage, FDR < 0.05 and |log2FC| > 1); enrichment with
-clusterProfiler v4.18.4 against `go-basic.obo` (GO) and `ko2name.txt`
-(KEGG); figures with ggplot2 / pheatmap / enrichplot.
+Downstream differential expression: `differential_expression/1.deseq2_de_enrichment.R`
+— the script called by the website's DE endpoint — DESeq2 (v1.50.2 in
+the production environment, R 4.5.2; Wald test, FDR < 0.05 and
+|log2FC| > 1, low-expression pre-filter counts ≥ 10 in ≥ 2 samples);
+enrichment with clusterProfiler against `go-basic.obo` (GO) and
+`ko2name.txt` (KEGG); figures with ggplot2 / pheatmap / enrichplot.
+A full worked example (PRJNA533932, library 20190421) with inputs and
+every output file is committed under
+`differential_expression/worked_example/`.
 
 ## 5. Gene-model statistics (`genome_annotation_stats/`)
 
@@ -132,10 +139,10 @@ Versions exactly as stated in the manuscript Methods (Manuscript-v7).
 | BUSCO | v6.0.0 | Assembly quality (completeness) |
 | eggNOG-mapper | v2.1.13 | Functional annotation |
 | InterProScan | v5.77 | Functional annotation (domains) |
-| BLAST+ (BLASTP) | v2.17.0 | Annotation (Swiss-Prot) & gene-ID conversion |
-| MCScanX | not stated | Synteny / gene-ID conversion |
-| JCVI toolkit | not stated | Synteny plots / karyotype |
-| DESeq2 | v1.50.0 | Differential expression |
+| BLAST+ (BLASTP) | v2.17.0 | Annotation (Swiss-Prot) & conversion audit |
+| jcvi toolkit | not stated | Synteny anchors & gene-ID conversion (steps 2–4) |
+| LAST | not stated | Homology search inside jcvi + conversion fallback |
+| DESeq2 | v1.50.2 (production) | Differential expression |
 | R | v4.5 | Differential expression / enrichment |
 | clusterProfiler | v4.18.4 | GO / KEGG enrichment |
 | Genes_on_Chr | not stated | Gene chromosomal positions |
@@ -162,10 +169,12 @@ be traceable):
 These were found while transcribing versions out of the manuscript and
 should be resolved before the revision is submitted:
 
-1. **Gene-ID conversion method.** Methods: "MCScanX collinearity … verified
-   by BLASTP". Code/notes: `jcvi.compara.catalog` (LAST-based) + LAST
-   fallback. Either name MCScanX **and** LAST/jcvi in the Methods, or
-   change the text to describe the jcvi/LAST pipeline that was run.
+1. **Gene-ID conversion method.** ✅ **Resolved.** The Methods now
+   describe the two-tier jcvi/LAST pipeline that produced the released
+   tables (BLASTP is described only as the independent audit); the text
+   matches this directory exactly, and the audit script plus its sampled
+   pairs and per-pair BLASTP outputs are committed under
+   `gene_id_conversion/audit/`.
 2. **InterProScan version.** Methods: v5.77. Working notes:
    `interproscan-5.76-107.0`. One of the two is wrong.
 3. **QUAST / BUSCO settings.** Methods: QUAST "with default parameters"
