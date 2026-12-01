@@ -1,7 +1,0 @@
-sample	condition
-Leaf_CK_0h-1#K326	Leaf_CK_0h
-Leaf_CK_0h-2#K326	Leaf_CK_0h
-Leaf_CK_0h-3#K326	Leaf_CK_0h
-Leaf_PEG_24h-1#K326	Leaf_PEG_24h
-Leaf_PEG_24h-2#K326	Leaf_PEG_24h
-Leaf_PEG_24h-3#K326	Leaf_PEG_24h

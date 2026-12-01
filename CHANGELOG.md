@@ -32,6 +32,14 @@
   release (its data archive: `ntfgd-worked-examples-data.tar.gz`, served
   alongside, content mirrored by `differential_expression/worked_example/`).
 - `CITATION.cff` filled in; version set to the tagged release `v1.02`.
+- Added `literature_mining/symbol_to_locus/`: the literature
+  symbol-to-locus mapping pipeline (TAIR10 anchoring → two-stage BLASTP
+  with reciprocal-best-hit confirmation against the full TAIR10
+  proteome → four-tier primary-locus + candidate-loci assignment on
+  ZY300 and SR1) plus the released mapping table
+  (`NtFGD_symbol_locus_mapping.tsv.gz`, 4,217 symbols; Supplementary
+  Data S2), addressing R3-M3. See its `README.md` for the exact
+  thresholds and the tier definitions.
 - RNA-seq pipeline scripts unchanged (fastp `-q 20 -u 40 -n 5 -l 50`;
   STAR v2.7.11b defaults; featureCounts `-p --countReadPairs --primary`).
 

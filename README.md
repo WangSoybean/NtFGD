@@ -23,6 +23,7 @@ single configuration file.
 | RNA-seq mapping & quantification | [`rnaseq/`](rnaseq/) | `0.run_fastp.sh` … `run_pipeline.sh` |
 | Differential expression & enrichment | [`differential_expression/`](differential_expression/) | `1.deseq2_de_enrichment.R` + worked example (PRJNA533932) |
 | Gene-model statistics & sequences | [`genome_annotation_stats/`](genome_annotation_stats/) | `1.extract_gene_locations.sh`, `2.parse_genetic_information.py`, `3.extract_sequences.py` |
+| Symbol-to-locus mapping (R3-M3) | [`literature_mining/symbol_to_locus/`](literature_mining/symbol_to_locus/) | `anchor_symbols.py` → `run_blastp_forward.sh` / `run_blastp_reverse.sh` → `assign_at.py` → `build_symbol_locus_table.py` |
 | sgRNA design | [`sgrna_design/`](sgrna_design/) | `sgrna_pipeline.py`, `sgrna_pipeline_for_geneID.py` |
 
 See [`docs/workflows.md`](docs/workflows.md) for a description of each
@@ -52,7 +53,8 @@ still need to be reconciled before submission.
 │   └── methods_notes_original.txt← raw working notes (provenance)
 ├── literature_mining/            ← PubMed harvesting → breeding DB
 │   ├── audit/                    ← fixed audit sample, scorer, error taxonomy
-│   └── associations/             ← bulk gene–trait association records (R1-M5)
+│   ├── associations/             ← bulk gene–trait association records (R1-M5)
+│   └── symbol_to_locus/          ← TAIR anchoring + RBH BLASTP → ZY300/SR1 loci (R3-M3, Suppl. Data S2)
 ├── assembly_qc/                  ← QUAST / BUSCO
 ├── annotation/                   ← eggNOG-mapper / InterProScan / BLASTP
 ├── gene_id_conversion/           ← jcvi synteny + LAST → conversion tables

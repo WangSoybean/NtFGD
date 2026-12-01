@@ -1,2 +1,0 @@
-total_genes	significant_genes	up_genes	down_genes
-28487	1258	524	734
